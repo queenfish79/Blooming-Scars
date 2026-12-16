@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>《綻痕：嘿，你可以用畫筆點亮自己》互動式社會情緒繪本</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Serif TC & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF5EC',
+            paperDark: '#F1E6D6',
+            terracotta: '#C86D51',
+            amberGold: '#D99B38',
+            sage: '#5E8C75',
+            dustyRose: '#C97A7E',
+            umber: '#3A2E28',
+            umberLight: '#6B584E',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'serif'],
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+          animation: {
+            'pulse-glow': 'pulseGlow 2.4s infinite ease-in-out',
+            'float-slow': 'floatSlow 4.5s infinite ease-in-out',
+            'fade-in': 'fadeIn 0.55s ease-out forwards',
+          },
+          keyframes: {
+            pulseGlow: {
+              '0%, 100%': { transform: 'scale(1)', filter: 'drop-shadow(0 0 6px rgba(217,155,56,0.75))' },
+              '50%': { transform: 'scale(1.08)', filter: 'drop-shadow(0 0 18px rgba(217,155,56,1))' },
+            },
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(10px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Watercolor Paper Texture & Custom Sketchbook Styling */
+    body {
+      background-color: #FAF5EC;
+      color: #3A2E28;
+      font-family: 'Noto Sans TC', sans-serif;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(201, 122, 126, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(217, 155, 56, 0.14) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(94, 140, 117, 0.08) 0%, transparent 65%),
+        repeating-linear-gradient(0deg, rgba(58, 46, 40, 0.015) 0px, rgba(58, 46, 40, 0.015) 1px, transparent 1px, transparent 4px);
+      overflow-x: hidden;
+    }
+
+    .sketch-card {
+      background: rgba(255, 252, 246, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(200, 109, 81, 0.22);
+      box-shadow: 0 12px 32px -8px rgba(58, 46, 40, 0.12), inset 0 0 24px rgba(241, 230, 214, 0.6);
+    }
+
+    .watercolor-wash-rose {
+      background: radial-gradient(ellipse at center, rgba(201, 122, 126, 0.25) 0%, rgba(250, 245, 236, 0) 72%);
+    }
+
+    .watercolor-wash-gold {
+      background: radial-gradient(ellipse at center, rgba(217, 155, 56, 0.28) 0%, rgba(250, 245, 236, 0) 72%);
+    }
+
+    /* Hotspot Ring Animation */
+    .hotspot-ring {
+      position: relative;
+      cursor: pointer;
+    }
+    .hotspot-ring::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2px solid #D99B38;
+      animation: ripple 2s infinite ease-out;
+      pointer-events: none;
+    }
+    @keyframes ripple {
+      0% { transform: scale(0.92); opacity: 0.9; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    /* Polaroid Card Flip */
+    .flip-container {
+      perspective: 1000px;
+    }
+    .flip-inner {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-front, .flip-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FAF5EC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C97A7E;
+      border-radius: 9999px;
+    }
+
+    /* Canvas touch behavior */
+    canvas.interactive-canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amberGold/30">
+
+  <!-- ==================== PERSISTENT TOP HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-terracotta/20 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Title & Subtitle -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="goToScene(0)" class="flex items-center gap-2 text-left group focus:outline-none" title="回到封面">
+          <span class="w-9 h-9 rounded-full bg-gradient-to-br from-terracotta to-amberGold text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+            <!-- Henna Lotus Icon -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 3C10 7 8 9 8 13a4 4 0 008 0c0-4-2-6-4-10z" />
+              <path d="M12 17c-4 0-7-2.5-8-6 3.5 0 6 1.5 8 4 2-2.5 4.5-4 8-4-1 3.5-4 6-8 6z" />
+              <circle cx="12" cy="13" r="1.2" fill="currentColor" />
+            </svg>
+          </span>
+          <div>
+            <h1 class="font-serif font-bold text-sm sm:text-base text-umber leading-tight tracking-wide">
+              《綻痕：嘿，你可以用畫筆點亮自己》
+            </h1>
+            <p class="text-[11px] text-umberLight hidden sm:block">互動式社會情緒繪本｜臺科大應科所出版</p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Center: Chapter Progress Dots -->
+      <nav aria-label="繪本故事章節導覽" class="order-3 sm:order-2 w-full sm:w-auto flex items-center justify-center gap-1.5 pt-1 sm:pt-0 border-t sm:border-t-0 border-terracotta/10">
+        <div id="chapter-dots" class="flex items-center gap-1.5 sm:gap-2"></div>
+        <span id="chapter-label" class="ml-2 text-xs font-medium text-umberLight bg-paperDark/80 px-2.5 py-0.5 rounded-full">
+          封面
+        </span>
+      </nav>
+
+      <!-- Right: Sound Toggle & Emotional First-Aid Kit -->
+      <div class="order-2 sm:order-3 flex items-center gap-2">
+        <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-full bg-paperDark/80 hover:bg-amberGold/20 text-umber transition border border-umber/10 flex items-center gap-1.5 text-xs font-medium" aria-label="切換音效">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-text" class="hidden md:inline">音效開啟</span>
+        </button>
+
+        <button onclick="openFirstAidModal()" class="px-3.5 py-2 rounded-full bg-gradient-to-r from-sage to-[#4A7560] hover:from-[#527C67] hover:to-[#3E6451] text-white text-xs sm:text-sm font-medium shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 flex items-center gap-1.5 animate-pulse-glow">
+          <span>🌿</span>
+          <span>情緒急救箱</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN INTERACTIVE BOOK STAGE ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
+
+    <!-- SCENE 0: COVER & TRAUMA-INFORMED TRIGGER WARNING -->
+    <section id="scene-0" class="scene-panel animate-fade-in">
+      <div class="sketch-card rounded-3xl p-5 sm:p-8 md:p-10 relative overflow-hidden">
+        <!-- Decorative Corner Henna SVG -->
+        <svg class="absolute -top-6 -right-6 w-44 h-44 text-amberGold/20 pointer-events-none" viewBox="0 0 200 200" fill="none">
+          <circle cx="150" cy="50" r="70" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+          <path d="M150 0 C130 40, 110 60, 70 80 C110 90, 130 110, 150 150 C170 110, 190 90, 230 80 C190 60, 170 40, 150 0 Z" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Cover Illustration SVG -->
+          <div class="lg:col-span-6 flex justify-center">
+            <div class="w-full max-w-md aspect-[4/3] rounded-2xl overflow-hidden shadow-lg border-2 border-amberGold/30 bg-gradient-to-br from-[#F9EFE3] via-[#F5E1D8] to-[#EBD8C8] relative">
+              <svg viewBox="0 0 400 300" class="w-full h-full">
+                <defs>
+                  <radialGradient id="coverGlow" cx="50%" cy="45%" r="50%">
+                    <stop offset="0%" stop-color="#FFE7BA" stop-opacity="0.95"/>
+                    <stop offset="55%" stop-color="#F4C7B8" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#FAF5EC" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+                <rect width="400" height="300" fill="url(#coverGlow)"/>
+                <!-- Watercolor Botanical Vines -->
+                <path d="M40 270 Q110 190 200 165 T360 60" stroke="#C86D51" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.7"/>
+                <path d="M70 280 Q150 220 220 190 T370 120" stroke="#D99B38" stroke-width="2" fill="none" stroke-dasharray="3 3"/>
+                <!-- Gentle Hand Holding Henna Paintbrush -->
+                <g transform="translate(80, 75)">
+                  <!-- Forearm silhouette -->
+                  <path d="M20 175 C70 145, 135 120, 210 105 C225 102, 238 115, 230 128 C170 155, 105 185, 45 210 Z" fill="#F2D2BE" stroke="#C86D51" stroke-width="1.5"/>
+                  <!-- Blooming Henna Mandala on Skin -->
+                  <circle cx="135" cy="142" r="24" fill="none" stroke="#8C4A32" stroke-width="1.6"/>
+                  <circle cx="135" cy="142" r="14" fill="none" stroke="#D99B38" stroke-width="1.5"/>
+                  <path d="M135 112 L139 124 L151 120 L143 131 L155 137 L143 142 L151 153 L139 149 L135 161 L131 149 L119 153 L127 142 L115 137 L127 131 L119 120 L131 124 Z" fill="#C86D51" opacity="0.65"/>
+                  <!-- Paintbrush / Henna Cone -->
+                  <path d="M180 40 L192 48 L142 135 L136 132 Z" fill="#6B4423"/>
+                  <circle cx="138" cy="136" r="5" fill="#FFD166" class="animate-pulse"/>
+                </g>
+                <!-- Floating Rose Petals -->
+                <ellipse cx="90" cy="65" rx="9" ry="5" transform="rotate(-25 90 65)" fill="#C97A7E" opacity="0.6"/>
+                <ellipse cx="315" cy="95" rx="10" ry="6" transform="rotate(30 315 95)" fill="#D99B38" opacity="0.55"/>
+                <ellipse cx="290" cy="235" rx="8" ry="4" transform="rotate(-15 290 235)" fill="#C97A7E" opacity="0.65"/>
+                <circle cx="215" cy="110" r="3" fill="#D99B38"/>
+                <circle cx="245" cy="85" r="2.5" fill="#C86D51"/>
+              </svg>
+              <div class="absolute bottom-3 left-3 right-3 bg-white/80 backdrop-blur-sm rounded-xl px-3 py-1.5 text-center text-xs text-umberLight">
+                ✨ 點擊畫面中的微光物件，陪伴主角小艾將傷痕畫成綻放的花朵
+              </div>
+            </div>
+          </div>
+
+          <!-- Title & Trauma-Informed Safety Buffer -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dustyRose/20 text-terracotta text-xs font-bold">
+              <span>📖 互動式社會情緒繪本（SEL Interactive Storybook）</span>
+            </div>
+            <h2 class="font-serif text-2xl sm:text-3xl md:text-4xl font-black text-umber leading-snug">
+              綻痕：<br/>
+              <span class="text-terracotta">嘿，你可以用畫筆點亮自己</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-umberLight leading-relaxed">
+              出版：國立臺灣科技大學應用科技研究所｜作者群：蔡郁君、張雅琦｜顧問：湯梓辰教授
+            </p>
+
+            <!-- Trauma-Informed Pre-Reading Safety Box -->
+            <div class="rounded-2xl bg-sage/10 border border-sage/30 p-4 space-y-2">
+              <div class="flex items-center gap-2 text-sage font-bold text-sm">
+                <span>🌿 閱讀前溫柔提醒（心理安全緩衝）</span>
+              </div>
+              <p class="text-xs sm:text-sm text-umber leading-relaxed">
+                這本繪本包含家庭衝突、人際孤立與自我傷害意念的象徵畫面。如果在閱讀過程中，你的胸口感到悶痛或想起了自己的傷痕，<strong>你隨時可以按下暫停，或點擊右上角的「🌿 情緒急救箱」</strong>。你不需要一個人獨自承受這些感受。
+              </p>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button onclick="startBook()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-terracotta to-amberGold text-white font-bold text-base shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                <span>翻開繪本，開始探索</span>
+                <span>→</span>
+              </button>
+              <button onclick="openGithubModal()" class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-paperDark hover:bg-umber/10 text-umber text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5">
+                <span>🚀</span>
+                <span>GitHub Pages 部署說明</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 1: 序章｜胸口的空洞 (Childhood & Glowing Memory Hotspot) -->
+    <section id="scene-1" class="scene-panel hidden animate-fade-in">
+      <div class="sketch-card rounded-3xl p-4 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-terracotta/15 pb-3">
+          <div>
+            <span class="text-xs font-bold text-terracotta tracking-wider uppercase">第一章｜序章</span>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-umber">胸口的空洞與微光記憶</h2>
+          </div>
+          <span id="s1-badge" class="text-xs px-3 py-1 rounded-full bg-amberGold/20 text-umber font-medium">
+            ✨ 隱藏光點：尚未探索 (0/1)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Interactive SVG Illustration -->
+          <div class="lg:col-span-7">
+            <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border border-umber/15 shadow-md bg-gradient-to-b from-[#3A353F] via-[#534B57] to-[#7D6B68]">
+              <svg viewBox="0 0 400 300" class="w-full h-full">
+                <!-- Background Shadows & Shattered Glass Silhouettes -->
+                <polygon points="35,250 55,215 70,248" fill="#A8B5C2" opacity="0.35"/>
+                <polygon points="80,260 105,235 95,265" fill="#A8B5C2" opacity="0.25"/>
+                <polygon points="315,245 345,220 335,255" fill="#A8B5C2" opacity="0.3"/>
+                <!-- Faint silhouette of arguing shadows in background -->
+                <path d="M45 190 Q60 110 85 100 Q105 115 110 190 Z" fill="#252129" opacity="0.5"/>
+                <path d="M300 195 Q315 105 340 95 Q360 115 365 195 Z" fill="#252129" opacity="0.45"/>
+
+                <!-- Warm Golden Aura around Mother & Young Xiao-Ai -->
+                <radialGradient id="motherHugGlow" cx="50%" cy="55%" r="38%">
+                  <stop offset="0%" stop-color="#FFD166" stop-opacity="0.75"/>
+                  <stop offset="60%" stop-color="#E08E6D" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#3A353F" stop-opacity="0"/>
+                </radialGradient>
+                <circle cx="200" cy="175" r="115" fill="url(#motherHugGlow)"/>
+
+                <!-- Mother embracing Young Xiao-Ai -->
+                <path d="M165 245 C160 185, 175 135, 202 135 C228 135, 240 185, 235 245 Z" fill="#E8B49A"/>
+                <circle cx="200" cy="118" r="20" fill="#F4D3C2"/>
+                <path d="M180 116 Q200 92 220 116 Q225 148 214 162 Q186 162 180 116 Z" fill="#4A352D"/>
+                <!-- Child Xiao-Ai nestled inside -->
+                <circle cx="195" cy="155" r="14" fill="#F9DFD0"/>
+                <path d="M180 155 Q195 138 210 155" stroke="#4A352D" stroke-width="5" fill="none"/>
+                <!-- Mother's protective arms -->
+                <path d="M172 155 Q198 182 226 158" stroke="#D99B38" stroke-width="7" stroke-linecap="round" fill="none"/>
+
+                <!-- Hollow in Xiao-Ai's chest -->
+                <circle cx="195" cy="182" r="9" fill="#2A232B" stroke="#FFD166" stroke-width="1.5" stroke-dasharray="2 2"/>
+              </svg>
+
+              <!-- Interactive Hotspot Button -->
+              <button onclick="revealScene1Hotspot()" class="hotspot-ring absolute top-[52%] left-[44%] -translate-x-1/2 -translate-y-1/2 bg-amberGold/95 hover:bg-amberGold text-umber font-bold text-xs px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 transition">
+                <span>✨</span>
+                <span>觸碰溫暖的懷抱記憶</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Narrative & Revealed Hidden Insight -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="font-serif text-base sm:text-lg text-umber leading-loose space-y-3 bg-paper/70 p-4 rounded-2xl border border-umber/10">
+              <p>從小，小艾的記憶裡充滿了酒瓶碎裂的聲音與恐懼。</p>
+              <p>媽媽緊緊抱住她的那一刻，是她唯一感受過的溫暖。</p>
+              <p class="text-terracotta font-bold">她的胸口破了一個空空的洞，沒有人告訴過她，她原本就值得被愛。</p>
+            </div>
+
+            <!-- Hidden Insight Box -->
+            <div id="s1-insight" class="hidden rounded-2xl bg-amberGold/15 border border-amberGold/40 p-4 space-y-2 animate-fade-in">
+              <div class="flex items-center gap-1.5 text-terracotta font-bold text-sm">
+                <span>💛 隱藏記憶解鎖｜無條件的安全感渴望</span>
+              </div>
+              <p class="text-xs sm:text-sm text-umber leading-relaxed">
+                「媽媽的懷抱好溫暖，可是好短暫……如果我變得更乖、更討人喜歡，是不是就不會再被丟下了？」<br/>
+                <span class="text-umberLight text-xs mt-1 block">💡 輔導小筆記：童年時期若缺乏穩定的安全依附，長大後容易在胸口留下「自我價值空洞」，誤以為愛必須靠委屈或交換才能獲得。</span>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Footer -->
+        <div class="flex items-center justify-between pt-3 border-t border-terracotta/15">
+          <button onclick="goToScene(0)" class="px-4 py-2 rounded-xl bg-paperDark hover:bg-umber/10 text-umber text-sm font-medium transition">
+            ← 回到封面
+          </button>
+          <button onclick="goToScene(2)" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-sm font-bold shadow transition">
+            下一頁：校園走廊探索 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 2: 校園走廊｜隱藏物件探索 (3 Glowing Hidden Objects) -->
+    <section id="scene-2" class="scene-panel hidden animate-fade-in">
+      <div class="sketch-card rounded-3xl p-4 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-terracotta/15 pb-3">
+          <div>
+            <span class="text-xs font-bold text-terracotta tracking-wider uppercase">第二章｜校園走廊</span>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-umber">點擊發光物件，聽見小艾沒說出口的心聲</h2>
+          </div>
+          <span id="s2-counter" class="text-xs px-3.5 py-1.5 rounded-full bg-terracotta/15 text-terracotta font-bold">
+            🔍 已探索 0 / 3 個隱藏線索
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Interactive Hallway Scene with 3 Hotspots -->
+          <div class="lg:col-span-7">
+            <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border border-umber/15 shadow-md bg-gradient-to-br from-[#E6DFD5] via-[#D8CFC4] to-[#C4B8AB]">
+              <svg viewBox="0 0 400 300" class="w-full h-full">
+                <!-- Hallway Perspective Lines -->
+                <line x1="0" y1="0" x2="140" y2="110" stroke="#9E9286" stroke-width="1.5"/>
+                <line x1="400" y1="0" x2="260" y2="110" stroke="#9E9286" stroke-width="1.5"/>
+                <line x1="0" y1="300" x2="140" y2="210" stroke="#9E9286" stroke-width="1.5"/>
+                <line x1="400" y1="300" x2="260" y2="210" stroke="#9E9286" stroke-width="1.5"/>
+                <rect x="140" y="110" width="120" height="100" fill="#EFE9E0" stroke="#9E9286" stroke-width="1"/>
+
+                <!-- Whispering Classmates Silhouettes -->
+                <g opacity="0.55" fill="#5A524C">
+                  <circle cx="65" cy="135" r="14"/>
+                  <path d="M45 215 Q65 155 85 215 Z"/>
+                  <circle cx="102" cy="142" r="13"/>
+                  <path d="M84 215 Q102 162 120 215 Z"/>
+                </g>
+
+                <!-- Black Whispering Gossip Bubbles (Top Left) -->
+                <g id="s2-svg-bubbles" class="transition-opacity duration-500">
+                  <ellipse cx="82" cy="68" rx="58" ry="26" fill="#2B2629" opacity="0.88"/>
+                  <text x="82" y="65" text-anchor="middle" fill="#EAE2DC" font-size="9">「她又換男友了？」</text>
+                  <text x="82" y="78" text-anchor="middle" fill="#C97A7E" font-size="8.5">「橫刀奪愛…太誇張了吧」</text>
+                </g>
+
+                <!-- Xiao-Ai Standing in Center-Right -->
+                <g transform="translate(225, 95)">
+                  <!-- Hair & Head -->
+                  <path d="M18 35 Q38 5 58 35 Q65 85 55 110 L20 110 Q10 85 18 35 Z" fill="#4A352D"/>
+                  <circle cx="38" cy="36" r="16" fill="#F7D9C8"/>
+                  <!-- Eyes looking down slightly -->
+                  <path d="M30 37 Q33 39 36 37" stroke="#3A2E28" stroke-width="1.5" fill="none"/>
+                  <path d="M41 37 Q44 39 47 37" stroke="#3A2E28" stroke-width="1.5" fill="none"/>
+                  <!-- Dress / Outfit -->
+                  <path d="M22 56 L54 56 L62 145 L14 145 Z" fill="#C97A7E"/>
+                  <!-- Hollow in Chest -->
+                  <circle cx="38" cy="78" r="11" fill="#2A232B" stroke="#FFD166" stroke-width="1.5"/>
+                </g>
+
+                <!-- Polaroid Photos Scattered on Floor (Bottom Left) -->
+                <g transform="translate(65, 225) rotate(-12)">
+                  <rect x="0" y="0" width="44" height="52" rx="3" fill="#FFFDF9" stroke="#8C7A6B" stroke-width="1"/>
+                  <rect x="4" y="4" width="36" height="34" fill="#D4B8A8"/>
+                  <circle cx="16" cy="18" r="5" fill="#6B584E"/>
+                  <circle cx="28" cy="19" r="5" fill="#C97A7E"/>
+                </g>
+                <g transform="translate(115, 232) rotate(14)">
+                  <rect x="0" y="0" width="42" height="50" rx="3" fill="#FFFDF9" stroke="#8C7A6B" stroke-width="1"/>
+                  <rect x="4" y="4" width="34" height="32" fill="#C5B4A8"/>
+                </g>
+              </svg>
+
+              <!-- Hotspot 1: Polaroid Photo -->
+              <button onclick="inspectHotspot(1)" id="hs-btn-1" class="hotspot-ring absolute bottom-[12%] left-[22%] bg-paper/95 hover:bg-amberGold text-umber text-xs font-bold px-2.5 py-1.5 rounded-full shadow-md border border-amberGold flex items-center gap-1">
+                <span>📷</span>
+                <span>拍立得合照</span>
+              </button>
+
+              <!-- Hotspot 2: Black Whispering Bubbles -->
+              <button onclick="inspectHotspot(2)" id="hs-btn-2" class="hotspot-ring absolute top-[14%] left-[18%] bg-umber/90 hover:bg-terracotta text-white text-xs font-bold px-2.5 py-1.5 rounded-full shadow-md border border-amberGold flex items-center gap-1">
+                <span>💬</span>
+                <span>黑色竊竊私語氣泡</span>
+              </button>
+
+              <!-- Hotspot 3: Hollow in Chest -->
+              <button onclick="inspectHotspot(3)" id="hs-btn-3" class="hotspot-ring absolute top-[54%] left-[65%] -translate-x-1/2 bg-dustyRose/95 hover:bg-terracotta text-white text-xs font-bold px-2.5 py-1.5 rounded-full shadow-md border border-amberGold flex items-center gap-1">
+                <span>🖤</span>
+                <span>胸口的空洞</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Panel: Narrative & Interactive Card Drawer -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="font-serif text-sm sm:text-base text-umber leading-relaxed bg-paper/70 p-4 rounded-2xl border border-umber/10 space-y-2">
+              <p>上了大學，只要有男生示好，她就以為那是愛。</p>
+              <p>她甚至羨慕學長姊恩愛的模樣，沉浸在病態的寵溺裡，卻沒意識到自己成了全系批判與孤立的對象。</p>
+            </div>
+
+            <!-- Dynamic Clue Display Area -->
+            <div id="s2-clue-stage" class="min-h-[210px] rounded-2xl bg-paperDark/60 border border-dashed border-terracotta/40 p-4 flex flex-col justify-center">
+              <p class="text-center text-xs sm:text-sm text-umberLight">
+                👆 請點擊左側畫面中 <strong>3 個發光標記</strong>（拍立得、黑色氣泡、胸口空洞），解鎖隱藏故事與心理小筆記。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Footer -->
+        <div class="flex items-center justify-between pt-3 border-t border-terracotta/15">
+          <button onclick="goToScene(1)" class="px-4 py-2 rounded-xl bg-paperDark hover:bg-umber/10 text-umber text-sm font-medium transition">
+            ← 上一頁
+          </button>
+          <button onclick="goToScene(3)" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-sm font-bold shadow transition">
+            下一頁：聖誕夜的抉擇 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: 聖誕夜｜人生分支抉擇與擦拭消融 (Wipe Canvas + 3 Branching Choices) -->
+    <section id="scene-3" class="scene-panel hidden animate-fade-in">
+      <div class="sketch-card rounded-3xl p-4 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-terracotta/15 pb-3">
+          <div>
+            <span class="text-xs font-bold text-terracotta tracking-wider uppercase">第三章｜聖誕夜危機時刻</span>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-umber">撥開批判的黑霧，做出守護自己的選擇</h2>
+          </div>
+          <span id="s3-wipe-status" class="text-xs px-3 py-1 rounded-full bg-umber/10 text-umber font-medium">
+            ✨ 可用手指／滑鼠擦拭黑霧
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Left: Interactive Wipe Canvas over Dorm Crisis Illustration -->
+          <div class="lg:col-span-7 space-y-2">
+            <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden border border-umber/20 shadow-md select-none">
+              <!-- Underlying SVG (Changes when Option C Rescue is triggered!) -->
+              <svg id="s3-bg-svg" viewBox="0 0 400 300" class="w-full h-full">
+                <!-- Dark Dorm Room -->
+                <rect width="400" height="300" fill="#231F26"/>
+                <!-- Window with Christmas Party Lights outside -->
+                <rect x="25" y="30" width="90" height="110" rx="4" fill="#353148" stroke="#5A536B" stroke-width="2"/>
+                <circle cx="48" cy="58" r="5" fill="#FFD166" opacity="0.8"/>
+                <circle cx="72" cy="48" r="4" fill="#EF476F" opacity="0.8"/>
+                <circle cx="95" cy="65" r="5" fill="#06D6A0" opacity="0.8"/>
+
+                <!-- Dorm Door (Closed initially, opens with warm golden flood when rescued!) -->
+                <g id="s3-door-closed">
+                  <rect x="285" y="45" width="85" height="215" fill="#38313D" stroke="#584E61" stroke-width="2"/>
+                  <circle cx="298" cy="155" r="4" fill="#8C7A6B"/>
+                </g>
+                <g id="s3-door-open" class="hidden">
+                  <polygon points="285,45 370,45 370,260 285,260" fill="#FFE6A3"/>
+                  <!-- Golden Light Beam Flooding In -->
+                  <polygon points="285,45 110,275 370,275 370,45" fill="#FFD166" opacity="0.48"/>
+                  <!-- Dorm Leader Silhouette Reaching Out -->
+                  <circle cx="322" cy="128" r="16" fill="#C86D51"/>
+                  <path d="M295 255 Q315 150 345 155 L355 255 Z" fill="#D99B38"/>
+                  <path d="M305 170 L215 205" stroke="#F4D3C2" stroke-width="9" stroke-linecap="round"/>
+                </g>
+
+                <!-- Xiao-Ai sitting in corner -->
+                <g transform="translate(135, 130)">
+                  <path d="M25 35 Q45 10 65 35 Q72 85 60 115 L20 115 Q12 85 25 35 Z" fill="#3D2B24"/>
+                  <circle cx="44" cy="38" r="15" fill="#EBC7B5"/>
+                  <path d="M22 65 L66 65 L75 125 L15 125 Z" fill="#8C4A52"/>
+                </g>
+
+                <!-- Glowing Phone Screen showing breakup text -->
+                <g transform="translate(115, 215) rotate(-8)">
+                  <rect x="0" y="0" width="64" height="36" rx="5" fill="#181A20" stroke="#7CC6FE" stroke-width="1.5"/>
+                  <text x="32" y="16" text-anchor="middle" fill="#A8DADC" font-size="7.5">23:47 訊息</text>
+                  <text x="32" y="28" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="bold">我們分手吧。</text>
+                </g>
+              </svg>
+
+              <!-- Interactive Wipe Canvas Layer (Dark Swirling Whisper Clouds) -->
+              <canvas id="s3-wipe-canvas" class="interactive-canvas absolute inset-0 w-full h-full cursor-grab"></canvas>
+            </div>
+            <div class="flex items-center justify-between text-xs text-umberLight px-1">
+              <span>👆 在黑霧上來回滑動擦拭，幫小艾撥開刺耳的嗡嗡聲</span>
+              <button onclick="clearS3WipeCanvas()" class="text-terracotta underline hover:text-umber">一鍵撥開黑霧</button>
+            </div>
+          </div>
+
+          <!-- Right: 3 Trauma-Informed Branching Choices -->
+          <div class="lg:col-span-5 space-y-3.5">
+            <div class="bg-paper/80 p-3.5 rounded-2xl border border-umber/10 space-y-1.5">
+              <p class="font-serif text-sm sm:text-base text-umber leading-relaxed">
+                開學才三個月，這已是第六個拋棄她的男人。刺耳的嘲笑在耳邊轟炸，胸口的黑洞幾乎失控……
+              </p>
+              <p class="text-xs font-bold text-terracotta">
+                💭 「如果我是小艾，下一步該怎麼做？」（請點選一個行動）
+              </p>
+            </div>
+
+            <div class="space-y-2.5">
+              <!-- Option A -->
+              <button onclick="chooseBranch('A')" class="w-full text-left p-3.5 rounded-2xl bg-paperDark/80 hover:bg-umber/15 border border-umber/15 transition flex items-start gap-3 group">
+                <span class="w-7 h-7 rounded-full bg-umber/15 text-umber font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">A</span>
+                <div>
+                  <div class="font-bold text-sm text-umber">壓抑情緒，拿起桌上的美工刀</div>
+                  <div class="text-xs text-umberLight">試圖用身體的痛感壓制心裡的黑洞</div>
+                </div>
+              </button>
+
+              <!-- Option B -->
+              <button onclick="chooseBranch('B')" class="w-full text-left p-3.5 rounded-2xl bg-paperDark/80 hover:bg-umber/15 border border-umber/15 transition flex items-start gap-3 group">
+                <span class="w-7 h-7 rounded-full bg-umber/15 text-umber font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">B</span>
+                <div>
+                  <div class="font-bold text-sm text-umber">滑開交友軟體，急著找下一個人陪</div>
+                  <div class="text-xs text-umberLight">立刻尋找新的對象來填補寂寞</div>
+                </div>
+              </button>
+
+              <!-- Option C (Safe Help-Seeking Choice) -->
+              <button onclick="chooseBranch('C')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-amberGold/25 to-sage/20 hover:from-amberGold/35 hover:to-sage/30 border-2 border-amberGold transition flex items-start gap-3 shadow-sm">
+                <span class="w-7 h-7 rounded-full bg-amberGold text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">C</span>
+                <div>
+                  <div class="font-bold text-sm text-umber">深呼吸，傳訊息向宿舍長／輔導室求救</div>
+                  <div class="text-xs text-terracotta font-medium">在最黑暗的時刻，允許自己被溫暖接住</div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Branch Outcome Inline Banner (for Option C Rescue) -->
+            <div id="s3-rescue-banner" class="hidden rounded-2xl bg-amberGold/20 border border-amberGold p-3.5 text-xs sm:text-sm text-umber space-y-1 animate-fade-in">
+              <div class="font-bold text-terracotta">✨ 房門推開了！金黃色暖光湧入房間</div>
+              <p>宿舍長衝進房間，緊緊握住小艾顫抖的手：「沒事了，我在這裡。」防護網及時張開，將她從黑洞邊緣拉了回來。</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Footer -->
+        <div class="flex items-center justify-between pt-3 border-t border-terracotta/15">
+          <button onclick="goToScene(2)" class="px-4 py-2 rounded-xl bg-paperDark hover:bg-umber/10 text-umber text-sm font-medium transition">
+            ← 上一頁
+          </button>
+          <button onclick="goToScene(4)" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-sm font-bold shadow transition">
+            下一頁：諮商室七彩情緒卡 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 4: 溫暖病房與諮商室｜七彩情緒卡互動任務 -->
+    <section id="scene-4" class="scene-panel hidden animate-fade-in">
+      <div class="sketch-card rounded-3xl p-4 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-terracotta/15 pb-3">
+          <div>
+            <span class="text-xs font-bold text-sage tracking-wider uppercase">第四章｜溫暖諮商室</span>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-umber">七彩情緒卡：傾聽內心的顏色與任務</h2>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full bg-sage/15 text-sage font-bold">
+            🌈 點選任意一張卡片體驗情緒調節任務
+          </span>
+        </div>
+
+        <!-- Counseling Illustration Header with Rainbow Beam -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center bg-paper/75 rounded-2xl p-4 border border-umber/10">
+          <div class="lg:col-span-5">
+            <div class="w-full aspect-[16/10] rounded-xl overflow-hidden border border-amberGold/30 bg-gradient-to-br from-[#FFF8EE] to-[#F3E5D5]">
+              <svg viewBox="0 0 320 200" class="w-full h-full">
+                <!-- Warm Sunlight Window -->
+                <rect x="18" y="18" width="75" height="95" rx="4" fill="#FFF3D1" stroke="#D99B38" stroke-width="1.5"/>
+                <line x1="55" y1="18" x2="55" y2="113" stroke="#D99B38" stroke-width="1"/>
+                <line x1="18" y1="65" x2="93" y2="65" stroke="#D99B38" stroke-width="1"/>
+                <!-- Diffuser & Chamomile Tea -->
+                <path d="M40 155 L52 130 L64 155 Z" fill="#8FB399" opacity="0.8"/>
+                <path d="M52 126 Q48 116 54 108" stroke="#8FB399" stroke-width="1.5" fill="none" stroke-dasharray="2 2"/>
+
+                <!-- Xiao-Ai Sitting Calmly -->
+                <g transform="translate(185, 38)">
+                  <path d="M22 30 Q42 5 62 30 Q68 78 56 105 L24 105 Q14 78 22 30 Z" fill="#5A3E35"/>
+                  <circle cx="42" cy="34" r="15" fill="#F8DEC8"/>
+                  <path d="M35 36 Q38 38 41 36" stroke="#3A2E28" stroke-width="1.5" fill="none"/>
+                  <path d="M44 36 Q47 38 50 36" stroke="#3A2E28" stroke-width="1.5" fill="none"/>
+                  <path d="M39 43 Q42 46 45 43" stroke="#C86D51" stroke-width="1.5" fill="none"/>
+                  <path d="M24 55 L60 55 L68 122 L16 122 Z" fill="#8FA89B"/>
+                  <!-- Heart Glow (Brightens when Red/Green task completed) -->
+                  <circle id="s4-heart-glow" cx="42" cy="78" r="13" fill="#FFD166" opacity="0.35" class="transition-all duration-700"/>
+                  <path d="M42 84 C35 78, 33 72, 38 69 C40 68, 42 70, 42 72 C42 70, 44 68, 46 69 C51 72, 49 78, 42 84 Z" fill="#E06D6D"/>
+                </g>
+
+                <!-- Rainbow Light Bridge -->
+                <path id="s4-rainbow-beam" d="M95 162 Q150 115 225 116" stroke="url(#rainbowGrad)" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.45" class="transition-opacity duration-700"/>
+                <defs>
+                  <linearGradient id="rainbowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#E06D6D"/>
+                    <stop offset="25%" stop-color="#F4A261"/>
+                    <stop offset="50%" stop-color="#5E8C75"/>
+                    <stop offset="75%" stop-color="#5C85B8"/>
+                    <stop offset="100%" stop-color="#9B72AA"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+          </div>
+          <div class="lg:col-span-7 space-y-2">
+            <p class="font-serif text-sm sm:text-base text-umber leading-relaxed">
+              空氣中飄散著岩蘭草與乳香的深沉香氣。諮商師引導小艾用七彩情緒卡梳理內心：
+            </p>
+            <p class="text-sm font-bold text-terracotta">
+              「紅色是憤怒，任務是深呼吸；綠色是平靜，練習擁抱自己。」
+            </p>
+            <p class="text-xs text-umberLight">
+              👇 請點選下方任意一張情緒卡（特別推薦親自操作 <strong>紅色呼吸卡</strong> 與 <strong>綠色擁抱卡</strong>）：
+            </p>
+          </div>
+        </div>
+
+        <!-- 7 Interactive Rainbow Emotion Cards -->
+        <div id="rainbow-cards-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Active Card Interactive Task Area -->
+        <div id="s4-task-stage" class="rounded-2xl bg-paperDark/65 border border-amberGold/40 p-4 sm:p-5 transition-all">
+          <div class="text-center text-xs sm:text-sm text-umberLight">
+            ✨ 點擊上方任一張彩虹卡片，開啟專屬情緒覺察與生理著陸小練習
+          </div>
+        </div>
+
+        <!-- Navigation Footer -->
+        <div class="flex items-center justify-between pt-3 border-t border-terracotta/15">
+          <button onclick="goToScene(3)" class="px-4 py-2 rounded-xl bg-paperDark hover:bg-umber/10 text-umber text-sm font-medium transition">
+            ← 上一頁
+          </button>
+          <button onclick="goToScene(5)" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-sm font-bold shadow transition">
+            下一頁：用 Henna 畫筆點亮傷痕 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 5: 綻痕｜用 Henna 畫筆點亮傷痕 (HTML5 Canvas Scratch/Paint Reveal) -->
+    <section id="scene-5" class="scene-panel hidden animate-fade-in">
+      <div class="sketch-card rounded-3xl p-4 sm:p-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-terracotta/15 pb-3">
+          <div>
+            <span class="text-xs font-bold text-amberGold tracking-wider uppercase">第五章｜核心點題互動</span>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-umber">用 Henna 畫筆，將傷痕畫成盛開的花朵</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="henna-progress-text" class="text-xs font-bold px-3 py-1 rounded-full bg-amberGold/20 text-umber">
+              彩繪綻放度：0%
+            </span>
+          </div>
+        </div>
+
+        <p class="font-serif text-sm sm:text-base text-umber leading-relaxed">
+          「小艾拿起天然草本 Henna 畫筆，將手上的疤痕當作是花朵的延伸。每一次下筆，都是對自己的溫柔撫慰。」
+        </p>
+
+        <!-- Interactive Canvas Stage -->
+        <div class="relative w-full max-w-3xl mx-auto aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden border-2 border-amberGold/40 shadow-inner bg-[#FAF3E6]">
+          <canvas id="henna-canvas" class="interactive-canvas w-full h-full block cursor-crosshair"></canvas>
+
+          <!-- Floating Instruction Overlay -->
+          <div id="henna-hint-pill" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 bg-umber/80 text-white text-xs px-3.5 py-1.5 rounded-full shadow backdrop-blur-sm whitespace-nowrap">
+            🖌️ 用手指或滑鼠沿著手臂虛線塗抹，點亮曼陀羅花藤
+          </div>
+
+          <!-- Completion Celebration Toast -->
+          <div id="henna-complete-banner" class="hidden absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md border border-amberGold rounded-2xl p-3 shadow-lg flex flex-wrap items-center justify-between gap-2 animate-fade-in">
+            <div class="text-xs sm:text-sm text-umber">
+              <strong class="text-terracotta">🌸 綻放完成！</strong> 那些過去的痛，終於在溫柔撫慰下開出了最美的花。
+            </div>
+            <button onclick="goToScene(6)" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-terracotta to-amberGold text-white text-xs font-bold shadow">
+              前往終章：製作我的守護卡 →
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-2">
+            <button onclick="resetHennaCanvas()" class="px-3.5 py-2 rounded-xl bg-paperDark hover:bg-umber/10 text-umber text-xs font-medium transition">
+              🔄 重新描繪
+            </button>
+            <button onclick="autoCompleteHenna()" class="px-4 py-2 rounded-xl bg-amberGold/25 hover:bg-amberGold/40 text-umber text-xs font-bold border border-amberGold/50 transition">
+              ✨ 一鍵點亮全圖
+            </button>
+          </div>
+          <div class="text-xs text-umberLight">
+            💡 提示：無害藝術創作是心理學中極具療癒力的「自傷替代策略」
+          </div>
+        </div>
+
+        <!-- Navigation Footer -->
+        <div class="flex items-center justify-between pt-3 border-t border-terracotta/15">
+          <button onclick="goToScene(4)" class="px-4 py-2 rounded-xl bg-paperDark hover:bg-umber/10 text-umber text-sm font-medium transition">
+            ← 上一頁
+          </button>
+          <button onclick="goToScene(6)" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta/90 text-white text-sm font-bold shadow transition">
+            下一頁：專屬自我肯定守護卡 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 6: 終章｜專屬自我肯定守護卡與 GitHub 部署指南 -->
+    <section id="scene-6" class="scene-panel hidden animate-fade-in">
+      <div class="sketch-card rounded-3xl p-4 sm:p-7 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-terracotta/15 pb-3">
+          <div>
+            <span class="text-xs font-bold text-terracotta tracking-wider uppercase">第六章｜終章與行動賦權</span>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-umber">製作你的「三層情緒安全網」守護卡</h2>
+          </div>
+          <button onclick="openGithubModal()" class="px-3 py-1.5 rounded-full bg-umber text-paper text-xs font-medium hover:bg-umber/85 transition flex items-center gap-1">
+            <span>🚀</span>
+            <span>GitHub 部署指南</span>
+          </button>
+        </div>
+
+        <p class="text-xs sm:text-sm text-umberLight leading-relaxed">
+          在熾熱的閃光燈下，小艾自信綻放，不再祈求愛，因為她自己就是光。現在，請寫下一句給自己的溫柔肯定語，並填寫你的安全網，生成專屬守護卡保存下來。
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Form Controls -->
+          <div class="lg:col-span-6 space-y-4 bg-paper/80 p-4 sm:p-5 rounded-2xl border border-umber/10">
+            <div>
+              <label class="block text-xs font-bold text-umber mb-1.5">1. 寫下一句想對自己說的話（自我肯定語）：</label>
+              <input id="card-affirmation" type="text" maxlength="28" value="我接納自己原本的樣子，我值得被愛。" oninput="renderKeepsakeCard()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-terracotta/30 text-sm text-umber focus:outline-none focus:border-terracotta"/>
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button onclick="setAffirmation('我接納自己原本的樣子，我值得被愛。')" class="text-[11px] px-2.5 py-1 rounded-full bg-dustyRose/15 hover:bg-dustyRose/25 text-umber">我接納自己原本的樣子</button>
+                <button onclick="setAffirmation('我的身體是珍貴的花園，值得溫柔對待。')" class="text-[11px] px-2.5 py-1 rounded-full bg-amberGold/20 hover:bg-amberGold/35 text-umber">身體是珍貴的花園</button>
+                <button onclick="setAffirmation('不需要祈求愛，因為我自己就是光。')" class="text-[11px] px-2.5 py-1 rounded-full bg-sage/20 hover:bg-sage/35 text-umber">我自己就是光</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-umber mb-1.5">2. 第一層安全網｜我最喜歡的自我降溫方式：</label>
+              <select id="card-coping" onchange="renderKeepsakeCard()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-terracotta/30 text-sm text-umber focus:outline-none">
+                <option value="蝴蝶擁抱 ＆ 5-4-3-2-1 著陸法">🦋 蝴蝶擁抱 ＆ 5-4-3-2-1 著陸法</option>
+                <option value="用畫筆塗鴉與深呼吸三次">🎨 用畫筆塗鴉與深呼吸三次</option>
+                <option value="手握冰塊或喝一杯溫熱花草茶">🍵 手握冰塊或喝一杯溫熱花草茶</option>
+                <option value="聽輕柔音樂並寫下此刻的心情">🎵 聽輕柔音樂並寫下此刻的心情</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-umber mb-1.5">3. 第二層安全網｜我可以信任並求助的人（選填）：</label>
+              <input id="card-ally" type="text" maxlength="20" placeholder="例如：好朋友小美、輔導老師、家人" oninput="renderKeepsakeCard()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-terracotta/30 text-sm text-umber focus:outline-none focus:border-terracotta"/>
+            </div>
+
+            <div class="pt-1 flex flex-wrap gap-2.5">
+              <button onclick="downloadKeepsakeCard()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-terracotta to-amberGold text-white font-bold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                <span>📥</span>
+                <span>下載守護卡圖片 (PNG)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Live Watercolor Keepsake Card Preview (Rendered on Canvas for Easy Download) -->
+          <div class="lg:col-span-6 flex flex-col items-center space-y-2">
+            <div class="w-full max-w-md rounded-2xl overflow-hidden shadow-xl border-2 border-amberGold/50 bg-paper">
+              <canvas id="keepsake-canvas" width="600" height="420" class="w-full h-auto block"></canvas>
+            </div>
+            <p class="text-[11px] text-umberLight text-center">
+              🌸 內建第三層專業後盾：衛福部 1925 安心專線、1995 生命線、1980 張老師（24 小時免費陪伴）
+            </p>
+          </div>
+        </div>
+
+        <!-- Navigation Footer -->
+        <div class="flex items-center justify-between pt-3 border-t border-terracotta/15">
+          <button onclick="goToScene(5)" class="px-4 py-2 rounded-xl bg-paperDark hover:bg-umber/10 text-umber text-sm font-medium transition">
+            ← 上一頁
+          </button>
+          <button onclick="goToScene(0)" class="px-5 py-2.5 rounded-xl bg-sage hover:bg-sage/90 text-white text-sm font-bold shadow transition">
+            🏡 重新閱讀繪本封面
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== PERSISTENT EMOTIONAL FIRST-AID KIT MODAL ==================== -->
+  <div id="first-aid-modal" class="fixed inset-0 z-50 hidden bg-umber/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-paper rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border-2 border-sage shadow-2xl p-5 sm:p-7 space-y-5 relative animate-fade-in">
+      <!-- Close Button -->
+      <button onclick="closeFirstAidModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-paperDark hover:bg-terracotta hover:text-white text-umber font-bold flex items-center justify-center transition" aria-label="關閉情緒急救箱">
+        ✕
+      </button>
+
+      <div class="space-y-1 pr-8">
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-sage/15 text-sage text-xs font-bold">
+          <span>🌿 給正在經歷情緒風暴的你</span>
+        </div>
+        <h3 class="font-serif text-xl sm:text-2xl font-bold text-umber">情緒過載急救箱（Emotional First-Aid Kit）</h3>
+        <p class="text-xs sm:text-sm text-umberLight">請相信，你的身體是珍貴的花園，值得被溫柔對待。先陪自己做一個小練習：</p>
+      </div>
+
+      <!-- Tool 1: Interactive 5-4-3-2-1 Grounding Stepper -->
+      <div class="rounded-2xl bg-white/85 border border-sage/30 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="font-bold text-sm sm:text-base text-sage flex items-center gap-1.5">
+            <span>🧭 5-4-3-2-1 感官著陸法（點擊勾選完成）</span>
+          </h4>
+          <button onclick="resetGrounding()" class="text-xs text-umberLight underline">重置</button>
+        </div>
+        <div id="grounding-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Tool 2: Interactive Butterfly Hug Rhythm Pacer -->
+      <div class="rounded-2xl bg-amberGold/10 border border-amberGold/40 p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="space-y-1 text-center sm:text-left">
+          <h4 class="font-bold text-sm sm:text-base text-terracotta">🦋 蝴蝶擁抱節拍器（Butterfly Hug）</h4>
+          <p class="text-xs text-umber leading-relaxed">
+            雙手交叉輕拍雙肩，跟著節拍左右交替輕拍，告訴自己：<br/>
+            <strong>「我很安全，我也很棒。」</strong>
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div id="butterfly-visual" class="flex items-center gap-2 bg-white px-4 py-2.5 rounded-2xl border border-amberGold/40 shadow-sm">
+            <span id="wing-left" class="text-2xl transition-transform duration-300 opacity-50">🤚</span>
+            <span class="text-xs font-bold text-umber" id="butterfly-cue">準備好開始</span>
+            <span id="wing-right" class="text-2xl transition-transform duration-300 opacity-50">🤚</span>
+          </div>
+          <button id="btn-butterfly" onclick="toggleButterflyHug()" class="px-4 py-2.5 rounded-xl bg-terracotta text-white text-xs font-bold shadow hover:bg-terracotta/90 transition">
+            啟動節拍
+          </button>
+        </div>
+      </div>
+
+      <!-- Tool 3: Taiwan 24-Hour Free Helplines -->
+      <div class="rounded-2xl bg-dustyRose/15 border border-dustyRose/40 p-4 space-y-2.5">
+        <h4 class="font-bold text-sm sm:text-base text-umber flex items-center gap-1.5">
+          <span>🌸 24 小時免費專業陪伴專線（點擊可直接撥打或複製號碼）</span>
+        </h4>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="bg-white rounded-xl p-3 border border-dustyRose/30 flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-xs text-umberLight">衛福部安心專線</div>
+              <div class="font-serif font-black text-xl text-terracotta">1925</div>
+              <div class="text-[11px] text-sage font-medium">諧音：依舊愛我</div>
+            </div>
+            <div class="flex gap-1.5">
+              <a href="tel:1925" class="flex-1 text-center py-1.5 rounded-lg bg-terracotta text-white text-xs font-bold">撥打</a>
+              <button onclick="copyPhone('1925')" class="px-2.5 py-1.5 rounded-lg bg-paperDark text-umber text-xs">複製</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-3 border border-dustyRose/30 flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-xs text-umberLight">生命線協談專線</div>
+              <div class="font-serif font-black text-xl text-terracotta">1995</div>
+              <div class="text-[11px] text-sage font-medium">諧音：要救救我</div>
+            </div>
+            <div class="flex gap-1.5">
+              <a href="tel:1995" class="flex-1 text-center py-1.5 rounded-lg bg-terracotta text-white text-xs font-bold">撥打</a>
+              <button onclick="copyPhone('1995')" class="px-2.5 py-1.5 rounded-lg bg-paperDark text-umber text-xs">複製</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-3 border border-dustyRose/30 flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-xs text-umberLight">張老師輔導專線</div>
+              <div class="font-serif font-black text-xl text-terracotta">1980</div>
+              <div class="text-[11px] text-sage font-medium">諧音：依舊幫您</div>
+            </div>
+            <div class="flex gap-1.5">
+              <a href="tel:1980" class="flex-1 text-center py-1.5 rounded-lg bg-terracotta text-white text-xs font-bold">撥打</a>
+              <button onclick="copyPhone('1980')" class="px-2.5 py-1.5 rounded-lg bg-paperDark text-umber text-xs">複製</button>
+            </div>
+          </div>
+        </div>
+        <p id="copy-toast" class="hidden text-center text-xs font-bold text-sage pt-1">✅ 專線號碼已複製到剪貼簿！</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GENTLE FEEDBACK MODAL (FOR SCENE 3 BRANCHES A & B) ==================== -->
+  <div id="branch-feedback-modal" class="fixed inset-0 z-50 hidden bg-umber/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-paper rounded-3xl max-w-md w-full border-2 border-terracotta/40 shadow-2xl p-6 space-y-4 text-center animate-fade-in">
+      <div id="bf-icon" class="w-14 h-14 mx-auto rounded-full bg-dustyRose/20 text-2xl flex items-center justify-center">🤍</div>
+      <h3 id="bf-title" class="font-serif text-xl font-bold text-umber">溫柔的停頓</h3>
+      <p id="bf-body" class="text-sm text-umber leading-relaxed"></p>
+      <div class="bg-sage/10 rounded-xl p-3 text-xs text-sage font-medium">
+        🌊 情緒像海浪，再劇烈的痛苦都會在 15～20 分鐘內慢慢退潮。我們試試更安全的方法陪她撐過去，好嗎？
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2 pt-1">
+        <button onclick="closeBranchModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-terracotta text-white font-bold text-sm shadow">
+          重新選擇安全出口
+        </button>
+        <button onclick="closeBranchModal(); openFirstAidModal();" class="py-2.5 px-4 rounded-xl bg-sage/20 text-sage font-bold text-xs">
+          開啟情緒急救箱
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GITHUB PAGES DEPLOYMENT GUIDE MODAL ==================== -->
+  <div id="github-modal" class="fixed inset-0 z-50 hidden bg-umber/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-paper rounded-3xl max-w-lg w-full border-2 border-umber/20 shadow-2xl p-6 space-y-4 relative animate-fade-in">
+      <button onclick="closeGithubModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-paperDark text-umber font-bold flex items-center justify-center">✕</button>
+      <h3 class="font-serif text-xl font-bold text-umber flex items-center gap-2">
+        <span>🚀</span>
+        <span>GitHub Pages 免費公開網頁部署指南</span>
+      </h3>
+      <p class="text-xs sm:text-sm text-umberLight leading-relaxed">
+        本互動繪本為單一自包含檔案（<code class="bg-paperDark px-1.5 py-0.5 rounded text-terracotta font-bold">index.html</code>），無需安裝任何伺服器或外掛，只要 3 步驟即可在網路上公開分享：
+      </p>
+      <ol class="space-y-3 text-xs sm:text-sm text-umber">
+        <li class="bg-white/80 p-3 rounded-xl border border-umber/10">
+          <strong class="text-terracotta">步驟 1｜建立 GitHub 儲存庫（Repository）</strong><br/>
+          登入 GitHub，點擊右上角 <strong>「+」 →「New repository」</strong>，輸入名稱（例如 <code class="text-sage">blooming-scars</code>），勾選 <strong>Public</strong> 後建立。
+        </li>
+        <li class="bg-white/80 p-3 rounded-xl border border-umber/10">
+          <strong class="text-terracotta">步驟 2｜上傳本網頁檔案</strong><br/>
+          點擊 <strong>「Add file」 →「Upload files」</strong>，將本檔案命名為 <code class="font-bold">index.html</code> 拖曳上傳，並按下綠色 <strong>Commit changes</strong> 按鈕。
+        </li>
+        <li class="bg-white/80 p-3 rounded-xl border border-umber/10">
+          <strong class="text-terracotta">步驟 3｜開啟 GitHub Pages 網址</strong><br/>
+          進入專案上方的 <strong>Settings → Pages</strong>，在 Branch 處選擇 <strong>main</strong> 並按 Save，約 1 分鐘後即可獲得專屬互動繪本網址（<code>https://你的帳號.github.io/blooming-scars/</code>）！
+        </li>
+      </ol>
+      <div class="text-right pt-1">
+        <button onclick="closeGithubModal()" class="px-5 py-2 rounded-xl bg-umber text-white text-xs font-bold">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT: AUDIO, SCENES, CANVAS & INTERACTIONS ==================== -->
+  <script>
+    /* --------------------------------------------------------------------------
+       1. WEB AUDIO API SOUND SYNTHESIZER (Zero external audio files required)
+       -------------------------------------------------------------------------- */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-text').textContent = soundEnabled ? '音效開啟' : '已靜音';
+      if (soundEnabled) {
+        initAudio();
+        playChime(523.25, 0.15);
+      }
+    }
+
+    // Soft Chime for Healing & Discovery
+    function playChime(freq = 587.33, duration = 0.6) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + duration);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.12, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {}
+    }
+
+    // Gentle Page Turn Paper Rustle
+    function playPageTurn() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const bufferSize = audioCtx.sampleRate * 0.18;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 900;
+
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.08;
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    // Gentle Heartbeat Pulse (lub-dub)
+    function playHeartbeat() {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        const playBeat = (delay, pitch) => {
+          const now = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(pitch, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.18);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        };
+        playBeat(0, 72);
+        playBeat(0.24, 62);
+      } catch (e) {}
+    }
+
+    // Soft Brush Stroke Sound
+    let lastBrushTime = 0;
+    function playBrushStroke() {
+      if (!soundEnabled) return;
+      const nowMs = Date.now();
+      if (nowMs - lastBrushTime < 110) return;
+      lastBrushTime = nowMs;
+      try {
+        initAudio();
+        const bufferSize = audioCtx.sampleRate * 0.09;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.35;
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 1400;
+
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.04;
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    /* --------------------------------------------------------------------------
+       2. SCENE NAVIGATION & PROGRESS INDICATOR
+       -------------------------------------------------------------------------- */
+    const sceneNames = [
+      '封面',
+      '1. 胸口空洞',
+      '2. 校園探索',
+      '3. 聖誕抉擇',
+      '4. 七彩情緒卡',
+      '5. 畫筆點亮',
+      '6. 專屬守護卡'
+    ];
+    let currentScene = 0;
+
+    function initChapterDots() {
+      const container = document.getElementById('chapter-dots');
+      container.innerHTML = '';
+      sceneNames.forEach((name, idx) => {
+        const btn = document.createElement('button');
+        btn.title = name;
+        btn.setAttribute('aria-label', name);
+        btn.onclick = () => goToScene(idx);
+        btn.className = `h-2.5 rounded-full transition-all duration-300 ${
+          idx === currentScene
+            ? 'w-7 bg-terracotta'
+            : 'w-2.5 bg-umber/25 hover:bg-amberGold'
+        }`;
+        container.appendChild(btn);
+      });
+      document.getElementById('chapter-label').textContent = sceneNames[currentScene];
+    }
+
+    function startBook() {
+      initAudio();
+      goToScene(1);
+    }
+
+    function goToScene(index) {
+      if (index < 0 || index >= sceneNames.length) return;
+      playPageTurn();
+      document.querySelectorAll('.scene-panel').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`scene-${index}`);
+      target.classList.remove('hidden');
+      currentScene = index;
+      initChapterDots();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Initialize scene-specific canvases after layout settles
+      if (index === 3) {
+        setTimeout(initS3WipeCanvas, 60);
+      } else if (index === 5) {
+        setTimeout(initHennaCanvas, 60);
+      } else if (index === 6) {
+        setTimeout(renderKeepsakeCard, 60);
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       3. SCENE 1: CHILDHOOD MEMORY HOTSPOT
+       -------------------------------------------------------------------------- */
+    function revealScene1Hotspot() {
+      playChime(659.25, 0.75);
+      document.getElementById('s1-insight').classList.remove('hidden');
+      document.getElementById('s1-badge').textContent = '✨ 隱藏光點：已探索 (1/1)';
+      document.getElementById('s1-badge').classList.replace('bg-amberGold/20', 'bg-sage/20');
+    }
+
+    /* --------------------------------------------------------------------------
+       4. SCENE 2: CAMPUS HALLWAY 3 HIDDEN OBJECTS
+       -------------------------------------------------------------------------- */
+    const s2Found = new Set();
+
+    function inspectHotspot(id) {
+      s2Found.add(id);
+      document.getElementById('s2-counter').textContent = `🔍 已探索 ${s2Found.size} / 3 個隱藏線索`;
+      const btn = document.getElementById(`hs-btn-${id}`);
+      if (btn) btn.classList.add('ring-2', 'ring-sage');
+
+      const stage = document.getElementById('s2-clue-stage');
+
+      if (id === 1) {
+        // Flip Polaroid Photo Card
+        playChime(523.25, 0.5);
+        stage.innerHTML = `
+          <div class="flip-container w-full cursor-pointer" onclick="this.querySelector('.flip-inner').classList.toggle('is-flipped')">
+            <div id="polaroid-flip-inner" class="flip-inner relative w-full min-h-[185px]">
+              <!-- Front -->
+              <div class="flip-front absolute inset-0 bg-white rounded-2xl p-4 shadow-md border border-umber/15 flex flex-col items-center justify-center text-center">
+                <div class="w-24 h-20 bg-dustyRose/20 rounded-lg mb-2 flex items-center justify-center text-2xl">📸</div>
+                <div class="font-bold text-sm text-umber">地上的拍立得合照（正面）</div>
+                <div class="text-xs text-terracotta mt-1">👆 點擊卡片翻看背面手寫字跡</div>
+              </div>
+              <!-- Back -->
+              <div class="flip-back absolute inset-0 bg-[#FFFDF8] rounded-2xl p-4 shadow-md border-2 border-amberGold flex flex-col justify-center space-y-2">
+                <div class="text-xs font-bold text-amberGold">✍️ 拍立得背面的手寫獨白：</div>
+                <p class="font-serif text-base text-umber font-bold">「其實我不是喜歡他，我只是好怕一個人。」</p>
+                <p class="text-xs text-umberLight leading-relaxed">
+                  當內心缺乏安全感時，我們容易把「有人陪伴」誤當成「被愛」，卻在一次次迎合中弄丟了自己。
+                </p>
+              </div>
+            </div>
+          </div>
+        `;
+        setTimeout(() => {
+          const inner = document.getElementById('polaroid-flip-inner');
+          if (inner) inner.classList.add('is-flipped');
+        }, 280);
+
+      } else if (id === 2) {
+        // Dissolve Black Whispering Bubbles + Psychology Note
+        playChime(698.46, 0.65);
+        const svgBubbles = document.getElementById('s2-svg-bubbles');
+        if (svgBubbles) svgBubbles.style.opacity = '0.18';
+
+        stage.innerHTML = `
+          <div class="bg-white rounded-2xl p-4 shadow-md border-l-4 border-terracotta space-y-2 animate-fade-in">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-terracotta/15 text-terracotta">【心理小筆記】焦慮依附與自我價值</span>
+              <span class="text-xs text-sage">✨ 黑霧已淡化</span>
+            </div>
+            <p class="text-xs sm:text-sm text-umber leading-relaxed">
+              外在的流言與貼標籤（「愛玩」、「不自愛」）往往只看見表面的行為，卻沒看見行為背後那個渴望被擁抱的受傷小孩。
+            </p>
+            <p class="text-xs text-umberLight">
+              真正的自我價值不需要靠別人的目光來打分數。
+            </p>
+          </div>
+        `;
+
+      } else if (id === 3) {
+        // Heartbeat Sound + Reflection + First-Aid Link
+        playHeartbeat();
+        stage.innerHTML = `
+          <div class="bg-dustyRose/15 rounded-2xl p-4 border border-dustyRose/40 space-y-2.5 animate-fade-in">
+            <div class="flex items-center gap-2 font-bold text-sm text-terracotta">
+              <span>💓 聽見小艾胸口空洞的心跳聲…</span>
+            </div>
+            <p class="text-xs sm:text-sm text-umber leading-relaxed">
+              「為什麼越努力討好，心裡的洞卻越來越大？」<br/>
+              當你也感到胸口悶痛、快喘不過氣時，記得先停下來安撫自己的身體。
+            </p>
+            <button onclick="openFirstAidModal()" class="w-full py-2 px-3 rounded-xl bg-sage text-white text-xs font-bold shadow hover:bg-sage/90 transition">
+              🌿 立即打開「情緒急救箱」陪自己深呼吸
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       5. SCENE 3: CHRISTMAS EVE WIPE CANVAS & BRANCHING CHOICES
+       -------------------------------------------------------------------------- */
+    let s3CanvasInitialized = false;
+
+    function initS3WipeCanvas() {
+      const canvas = document.getElementById('s3-wipe-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width || 500;
+      canvas.height = rect.height || 375;
+
+      const ctx = canvas.getContext('2d');
+      ctx.globalCompositeOperation = 'source-over';
+
+      // Draw dark swirling whisper mist
+      const grad = ctx.createRadialGradient(
+        canvas.width * 0.5, canvas.height * 0.5, 20,
+        canvas.width * 0.5, canvas.height * 0.5, canvas.width * 0.65
+      );
+      grad.addColorStop(0, 'rgba(32, 27, 36, 0.88)');
+      grad.addColorStop(1, 'rgba(18, 15, 22, 0.94)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw swirling whisper texts on the mist
+      const whispers = [
+        '「你只是玩玩而已！」',
+        '「沒人會真心愛妳！」',
+        '「都是你的錯…」',
+        '「活該被拋棄！」',
+        '「嗡嗡嗡……」',
+        '「太丟臉了…」'
+      ];
+      ctx.fillStyle = 'rgba(220, 205, 200, 0.72)';
+      ctx.font = `bold ${Math.max(12, Math.floor(canvas.width / 30))}px "Noto Serif TC", serif`;
+      whispers.forEach((text, i) => {
+        const x = (canvas.width * 0.14) + (i % 2) * (canvas.width * 0.42);
+        const y = (canvas.height * 0.22) + Math.floor(i / 2) * (canvas.height * 0.26);
+        ctx.fillText(text, x, y);
+      });
+
+      if (s3CanvasInitialized) return;
+      s3CanvasInitialized = true;
+
+      let wiping = false;
+      const wipeAt = (clientX, clientY) => {
+        const r = canvas.getBoundingClientRect();
+        const x = (clientX - r.left) * (canvas.width / r.width);
+        const y = (clientY - r.top) * (canvas.height / r.height);
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        const brushGrad = ctx.createRadialGradient(x, y, 4, x, y, 36);
+        brushGrad.addColorStop(0, 'rgba(0,0,0,1)');
+        brushGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = brushGrad;
+        ctx.beginPath();
+        ctx.arc(x, y, 36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        playBrushStroke();
+        document.getElementById('s3-wipe-status').textContent = '✨ 正在撥開批判黑霧…';
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        wiping = true;
+        wipeAt(e.clientX, e.clientY);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (wiping) wipeAt(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointerup', () => {
+        wiping = false;
+      });
+    }
+
+    function clearS3WipeCanvas() {
+      const canvas = document.getElementById('s3-wipe-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      document.getElementById('s3-wipe-status').textContent = '✨ 黑霧已全部消散';
+      playChime(659.25, 0.5);
+    }
+
+    function chooseBranch(option) {
+      if (option === 'A') {
+        playHeartbeat();
+        document.getElementById('bf-icon').textContent = '🩹';
+        document.getElementById('bf-title').textContent = '痛覺無法填補胸口的黑洞';
+        document.getElementById('bf-body').textContent =
+          '「痛覺只能轉移一秒的注意力，胸口的黑洞依然還在……我們試試別的方法，好嗎？」';
+        document.getElementById('branch-feedback-modal').classList.remove('hidden');
+      } else if (option === 'B') {
+        playHeartbeat();
+        document.getElementById('bf-icon').textContent = '📱';
+        document.getElementById('bf-title').textContent = '外在的依賴無法治癒內在空虛';
+        document.getElementById('bf-body').textContent =
+          '「在還沒學會擁抱自己之前，急著抓住下一個人，只會讓自己再次陷入討好與害怕被拋棄的循環裡。」';
+        document.getElementById('branch-feedback-modal').classList.remove('hidden');
+      } else if (option === 'C') {
+        // Trigger Warm Golden Rescue!
+        playChime(783.99, 0.9);
+        clearS3WipeCanvas();
+        document.getElementById('s3-door-closed').classList.add('hidden');
+        document.getElementById('s3-door-open').classList.remove('hidden');
+        document.getElementById('s3-rescue-banner').classList.remove('hidden');
+        document.getElementById('s3-wipe-status').textContent = '💛 已被溫暖安全網接住';
+      }
+    }
+
+    function closeBranchModal() {
+      document.getElementById('branch-feedback-modal').classList.add('hidden');
+    }
+
+    /* --------------------------------------------------------------------------
+       6. SCENE 4: 7-COLOR RAINBOW EMOTION CARDS & GUIDED TASKS
+       -------------------------------------------------------------------------- */
+    const emotionCardsData = [
+      {
+        id: 'red',
+        colorName: '紅色卡',
+        emotion: '憤怒 / 焦躁',
+        bg: 'from-[#E06D6D] to-[#C85555]',
+        badge: '🔥 任務卡',
+        message: '憤怒是在提醒你：「我的界線被侵犯了，我受傷了。」生氣沒有錯，不需要壓抑它。',
+        prompt: '跟著下方光圈完成 3 次「吸氣 4 秒 → 吐氣 6 秒」深呼吸，把胸口的火氣慢慢吐出來。',
+        type: 'breathing'
+      },
+      {
+        id: 'orange',
+        colorName: '橙色卡',
+        emotion: '焦慮 / 不安',
+        bg: 'from-[#F4A261] to-[#E08744]',
+        badge: '🧡 覺察卡',
+        message: '焦慮是因為大腦太想保護你、害怕再次失去控制。',
+        prompt: '自我照顧小練習：把雙腳平穩踩在地板上，感受大地正穩穩地支撐著你的重量。',
+        type: 'flip'
+      },
+      {
+        id: 'yellow',
+        colorName: '黃色卡',
+        emotion: '委屈 / 渴望認同',
+        bg: 'from-[#E9C46A] to-[#D4A942]',
+        badge: '💛 覺察卡',
+        message: '你已經很努力想被愛了，委屈是因為你把別人的需求排在自己前面太久了。',
+        prompt: '自我照顧小練習：對著心裡的自己說一聲：「辛苦了，從今天起我會先照顧好你。」',
+        type: 'flip'
+      },
+      {
+        id: 'green',
+        colorName: '綠色卡',
+        emotion: '平靜 / 自我接納',
+        bg: 'from-[#5E8C75] to-[#47735D]',
+        badge: '🌿 任務卡',
+        message: '「我接納自己原本的樣子」、「我值得被愛」。',
+        prompt: '練習「蝴蝶擁抱」：雙手交叉抱住自己，按住下方按鈕 3 秒鐘，讓暖光填滿胸口的空洞。',
+        type: 'hug'
+      },
+      {
+        id: 'blue',
+        colorName: '藍色卡',
+        emotion: '悲傷 / 失落',
+        bg: 'from-[#5C85B8] to-[#456B9C]',
+        badge: '💧 覺察卡',
+        message: '眼淚是靈魂的排毒，允許自己為失去的關係哭泣，是復原的第一步。',
+        prompt: '自我照顧小練習：喝一口溫水，像照顧生病的好朋友一樣溫柔陪伴此刻難過的自己。',
+        type: 'flip'
+      },
+      {
+        id: 'indigo',
+        colorName: '靛色卡',
+        emotion: '孤單 / 疏離',
+        bg: 'from-[#5B5F97] to-[#44487A]',
+        badge: '🌌 覺察卡',
+        message: '感到孤單不代表你不可愛，只是此刻你需要有人真正聽見你的聲音。',
+        prompt: '自我照顧小練習：傳一則簡短的貼圖給信任的朋友，或撥打 1925 讓專業人員陪你說說話。',
+        type: 'flip'
+      },
+      {
+        id: 'violet',
+        colorName: '紫色卡',
+        emotion: '希望 / 轉化重生',
+        bg: 'from-[#9B72AA] to-[#7D558C]',
+        badge: '🔮 覺察卡',
+        message: '過去的傷痕不會定義你的未來，你可以拿起畫筆，重新書寫自己的故事。',
+        prompt: '自我照顧小練習：閉上眼想像半年後的自己，正帶著微笑與自信走在陽光下。',
+        type: 'flip'
+      }
+    ];
+
+    let breathTimer = null;
+    let hugTimer = null;
+
+    function initRainbowCards() {
+      const grid = document.getElementById('rainbow-cards-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      emotionCardsData.forEach(card => {
+        const btn = document.createElement('button');
+        btn.onclick = () => selectEmotionCard(card.id);
+        btn.className = `rounded-2xl bg-gradient-to-br ${card.bg} text-white p-3 shadow-md hover:shadow-xl transition transform hover:-translate-y-1 flex flex-col items-center justify-between text-center min-h-[115px] focus:outline-none focus:ring-2 focus:ring-umber`;
+        btn.innerHTML = `
+          <span class="text-[10px] bg-white/25 px-2 py-0.5 rounded-full font-medium">${card.badge}</span>
+          <div class="font-serif font-bold text-base mt-1">${card.colorName}</div>
+          <div class="text-xs opacity-95">${card.emotion}</div>
+        `;
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectEmotionCard(id) {
+      if (breathTimer) clearInterval(breathTimer);
+      if (hugTimer) clearTimeout(hugTimer);
+      playChime(587.33, 0.45);
+
+      const card = emotionCardsData.find(c => c.id === id);
+      const stage = document.getElementById('s4-task-stage');
+
+      if (card.type === 'breathing') {
+        stage.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 animate-fade-in">
+            <div class="space-y-1.5 flex-1">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#E06D6D]/20 text-[#B84A4A]">${card.colorName}｜${card.emotion}</span>
+              <p class="font-serif text-sm sm:text-base font-bold text-umber">${card.message}</p>
+              <p class="text-xs text-umberLight">${card.prompt}</p>
+            </div>
+            <div class="flex flex-col items-center gap-2 shrink-0">
+              <div id="breath-circle" class="w-24 h-24 rounded-full bg-gradient-to-br from-[#E06D6D] to-[#F4A261] text-white font-bold text-xs flex items-center justify-center text-center shadow-lg transition-transform duration-[4000ms] ease-in-out">
+                點擊開始<br/>深呼吸
+              </div>
+              <button id="btn-start-breath" onclick="startBreathingExercise()" class="px-4 py-1.5 rounded-xl bg-[#C85555] text-white text-xs font-bold shadow">
+                開始 3 次呼吸引導
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (card.type === 'hug') {
+        stage.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 animate-fade-in">
+            <div class="space-y-1.5 flex-1">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sage/20 text-sage">${card.colorName}｜${card.emotion}</span>
+              <p class="font-serif text-sm sm:text-base font-bold text-umber">${card.message}</p>
+              <p class="text-xs text-umberLight">${card.prompt}</p>
+            </div>
+            <div class="flex flex-col items-center gap-2 shrink-0">
+              <button id="btn-hold-hug"
+                onpointerdown="startHoldHug()"
+                onpointerup="cancelHoldHug()"
+                onpointerleave="cancelHoldHug()"
+                class="w-28 h-24 rounded-2xl bg-gradient-to-br from-sage to-[#3E6451] text-white font-bold text-xs flex flex-col items-center justify-center gap-1 shadow-lg active:scale-95 transition select-none">
+                <span class="text-2xl">🦋</span>
+                <span id="hug-status-text">長按 3 秒<br/>擁抱自己</span>
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        stage.innerHTML = `
+          <div class="space-y-2 animate-fade-in">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amberGold/25 text-umber">${card.colorName}｜${card.emotion}</span>
+            </div>
+            <p class="font-serif text-sm sm:text-base font-bold text-umber">${card.message}</p>
+            <div class="bg-white/80 p-3 rounded-xl border border-umber/10 text-xs sm:text-sm text-sage font-medium">
+              🌱 ${card.prompt}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function startBreathingExercise() {
+      const circle = document.getElementById('breath-circle');
+      const btn = document.getElementById('btn-start-breath');
+      if (!circle || !btn) return;
+      btn.disabled = true;
+      btn.classList.add('opacity-50');
+
+      let cycle = 1;
+      const maxCycles = 3;
+
+      const runCycle = () => {
+        if (cycle > maxCycles) {
+          circle.style.transform = 'scale(1)';
+          circle.innerHTML = '✨ 完成！<br/>心平靜下來了';
+          btn.textContent = '已完成呼吸練習';
+          playChime(783.99, 0.8);
+          document.getElementById('s4-rainbow-beam').style.opacity = '1';
+          document.getElementById('s4-heart-glow').setAttribute('r', '20');
+          document.getElementById('s4-heart-glow').setAttribute('opacity', '0.85');
+          return;
+        }
+        // Inhale 4s
+        circle.style.transitionDuration = '4000ms';
+        circle.style.transform = 'scale(1.28)';
+        circle.innerHTML = `第 ${cycle}/${maxCycles} 次<br/>慢慢吸氣 (4秒)`;
+        playChime(440, 0.4);
+
+        breathTimer = setTimeout(() => {
+          // Exhale 6s
+          circle.style.transitionDuration = '6000ms';
+          circle.style.transform = 'scale(0.92)';
+          circle.innerHTML = `第 ${cycle}/${maxCycles} 次<br/>緩緩吐氣 (6秒)`;
+          playChime(349.23, 0.5);
+
+          breathTimer = setTimeout(() => {
+            cycle++;
+            runCycle();
+          }, 6000);
+        }, 4000);
+      };
+
+      runCycle();
+    }
+
+    function startHoldHug() {
+      const textEl = document.getElementById('hug-status-text');
+      if (!textEl) return;
+      textEl.innerHTML = '感受溫暖中…<br/>(請持續按住)';
+      playHeartbeat();
+
+      hugTimer = setTimeout(() => {
+        textEl.innerHTML = '✨ 我值得被愛！<br/>暖光已填滿胸口';
+        playChime(783.99, 0.9);
+        document.getElementById('s4-rainbow-beam').style.opacity = '1';
+        document.getElementById('s4-heart-glow').setAttribute('r', '22');
+        document.getElementById('s4-heart-glow').setAttribute('opacity', '0.95');
+      }, 2600);
+    }
+
+    function cancelHoldHug() {
+      if (hugTimer) {
+        clearTimeout(hugTimer);
+        hugTimer = null;
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       7. SCENE 5: HENNA BRUSH-REVEAL PAINTING CANVAS
+       -------------------------------------------------------------------------- */
+    let hennaArtCanvas = null;
+    let hennaMaskCanvas = null;
+    let hennaEventsBound = false;
+    let hennaCompleted = false;
+
+    function drawForearmBase(ctx, w, h) {
+      // Warm watercolor paper background
+      ctx.fillStyle = '#FAF3E6';
+      ctx.fillRect(0, 0, w, h);
+
+      // Soft watercolor washes
+      const wash1 = ctx.createRadialGradient(w * 0.25, h * 0.3, 10, w * 0.25, h * 0.3, w * 0.4);
+      wash1.addColorStop(0, 'rgba(201, 122, 126, 0.16)');
+      wash1.addColorStop(1, 'rgba(250, 243, 230, 0)');
+      ctx.fillStyle = wash1;
+      ctx.fillRect(0, 0, w, h);
+
+      const wash2 = ctx.createRadialGradient(w * 0.78, h * 0.7, 10, w * 0.78, h * 0.7, w * 0.42);
+      wash2.addColorStop(0, 'rgba(217, 155, 56, 0.18)');
+      wash2.addColorStop(1, 'rgba(250, 243, 230, 0)');
+      ctx.fillStyle = wash2;
+      ctx.fillRect(0, 0, w, h);
+
+      // Gentle Forearm & Hand Silhouette
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(w * 0.08, h * 0.78);
+      ctx.bezierCurveTo(w * 0.28, h * 0.62, w * 0.48, h * 0.48, w * 0.72, h * 0.36);
+      // Hand & fingers silhouette
+      ctx.bezierCurveTo(w * 0.80, h * 0.32, w * 0.88, h * 0.25, w * 0.92, h * 0.28);
+      ctx.bezierCurveTo(w * 0.95, h * 0.31, w * 0.87, h * 0.39, w * 0.83, h * 0.42);
+      ctx.bezierCurveTo(w * 0.91, h * 0.41, w * 0.94, h * 0.46, w * 0.85, h * 0.50);
+      ctx.bezierCurveTo(w * 0.80, h * 0.54, w * 0.75, h * 0.56, w * 0.72, h * 0.57);
+      ctx.bezierCurveTo(w * 0.52, h * 0.68, w * 0.34, h * 0.82, w * 0.18, h * 0.94);
+      ctx.closePath();
+
+      const skinGrad = ctx.createLinearGradient(w * 0.1, h * 0.8, w * 0.85, h * 0.35);
+      skinGrad.addColorStop(0, '#F1CEBA');
+      skinGrad.addColorStop(1, '#F7DEC9');
+      ctx.fillStyle = skinGrad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(200, 109, 81, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // Faint faded scar lines on forearm (before transformation)
+      ctx.save();
+      ctx.strokeStyle = 'rgba(185, 130, 125, 0.42)';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      const scars = [
+        [0.32, 0.67, 0.38, 0.74],
+        [0.40, 0.61, 0.46, 0.69],
+        [0.48, 0.56, 0.54, 0.63],
+        [0.56, 0.51, 0.61, 0.58]
+      ];
+      scars.forEach(([x1, y1, x2, y2]) => {
+        ctx.beginPath();
+        ctx.moveTo(w * x1, h * y1);
+        ctx.lineTo(w * x2, h * y2);
+        ctx.stroke();
+      });
+
+      // Subtle dashed painting guide line
+      ctx.setLineDash([5, 6]);
+      ctx.strokeStyle = 'rgba(217, 155, 56, 0.65)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.22, h * 0.78);
+      ctx.quadraticCurveTo(w * 0.48, h * 0.60, w * 0.74, h * 0.44);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawIntricateHennaArtwork(ctx, w, h) {
+      // Golden Glow under the Henna art
+      const glow = ctx.createRadialGradient(w * 0.5, h * 0.58, 10, w * 0.5, h * 0.58, w * 0.35);
+      glow.addColorStop(0, 'rgba(255, 215, 115, 0.55)');
+      glow.addColorStop(1, 'rgba(255, 215, 115, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.strokeStyle = '#7A3B24';
+      ctx.fillStyle = '#C86D51';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Main Winding Botanical Vine along the forearm
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.20, h * 0.80);
+      ctx.bezierCurveTo(w * 0.35, h * 0.66, w * 0.52, h * 0.62, w * 0.75, h * 0.43);
+      ctx.stroke();
+
+      // Secondary Delicate Vine
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = '#B87324';
+      ctx.beginPath();
+      ctx.moveTo(w * 0.25, h * 0.83);
+      ctx.bezierCurveTo(w * 0.42, h * 0.74, w * 0.56, h * 0.52, w * 0.78, h * 0.46);
+      ctx.stroke();
+
+      // Helper to draw Mandala Blossom
+      const drawMandalaFlower = (cx, cy, radius, petals) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        // Outer golden halo
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.25, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 209, 102, 0.35)';
+        ctx.fill();
+
+        // Petals
+        for (let i = 0; i < petals; i++) {
+          ctx.rotate((Math.PI * 2) / petals);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(radius * 0.45, -radius * 0.55, 0, -radius);
+          ctx.quadraticCurveTo(-radius * 0.45, -radius * 0.55, 0, 0);
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(200, 109, 81, 0.75)' : 'rgba(217, 155, 56, 0.8)';
+          ctx.fill();
+          ctx.strokeStyle = '#6E321C';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+        // Center Mandala Rings
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.28, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFD166';
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // Draw 4 Blooming Mandala Flowers directly over the faded scar positions
+      const scale = Math.min(w, h);
+      drawMandalaFlower(w * 0.35, h * 0.70, scale * 0.085, 8);
+      drawMandalaFlower(w * 0.48, h * 0.61, scale * 0.105, 10);
+      drawMandalaFlower(w * 0.61, h * 0.52, scale * 0.075, 8);
+      drawMandalaFlower(w * 0.72, h * 0.44, scale * 0.055, 6);
+
+      // Decorative Henna Leaves & Dots
+      const leaves = [
+        [0.28, 0.73, -0.6],
+        [0.41, 0.68, 0.7],
+        [0.54, 0.53, -0.5],
+        [0.66, 0.51, 0.6]
+      ];
+      leaves.forEach(([lx, ly, angle]) => {
+        ctx.save();
+        ctx.translate(w * lx, h * ly);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.ellipse(0, -10, 5, 12, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#5E8C75';
+        ctx.fill();
+        ctx.strokeStyle = '#4A3022';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function initHennaCanvas() {
+      const canvas = document.getElementById('henna-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = rect.width || 640;
+      const h = rect.height || 360;
+      canvas.width = w;
+      canvas.height = h;
+
+      // Offscreen art layer (full Henna artwork)
+      hennaArtCanvas = document.createElement('canvas');
+      hennaArtCanvas.width = w;
+      hennaArtCanvas.height = h;
+      const artCtx = hennaArtCanvas.getContext('2d');
+      drawForearmBase(artCtx, w, h);
+      drawIntricateHennaArtwork(artCtx, w, h);
+
+      // Offscreen mask layer (tracks where user has painted)
+      hennaMaskCanvas = document.createElement('canvas');
+      hennaMaskCanvas.width = w;
+      hennaMaskCanvas.height = h;
+
+      renderHennaComposite();
+
+      if (hennaEventsBound) return;
+      hennaEventsBound = true;
+
+      let isPainting = false;
+      let strokeCount = 0;
+
+      const paintAt = (clientX, clientY) => {
+        const r = canvas.getBoundingClientRect();
+        const x = (clientX - r.left) * (canvas.width / r.width);
+        const y = (clientY - r.top) * (canvas.height / r.height);
+
+        const mCtx = hennaMaskCanvas.getContext('2d');
+        const grad = mCtx.createRadialGradient(x, y, 4, x, y, 34);
+        grad.addColorStop(0, 'rgba(255,255,255,1)');
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        mCtx.fillStyle = grad;
+        mCtx.beginPath();
+        mCtx.arc(x, y, 34, 0, Math.PI * 2);
+        mCtx.fill();
+
+        renderHennaComposite();
+        playBrushStroke();
+
+        strokeCount++;
+        if (strokeCount % 6 === 0) {
+          updateHennaProgress();
+        }
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isPainting = true;
+        document.getElementById('henna-hint-pill').classList.add('opacity-0');
+        paintAt(e.clientX, e.clientY);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (isPainting) paintAt(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointerup', () => {
+        if (isPainting) {
+          isPainting = false;
+          updateHennaProgress();
+        }
+      });
+    }
+
+    function renderHennaComposite() {
+      const canvas = document.getElementById('henna-canvas');
+      if (!canvas || !hennaArtCanvas || !hennaMaskCanvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // 1. Draw base forearm with faded scars
+      drawForearmBase(ctx, w, h);
+
+      // 2. Create masked Henna layer
+      const temp = document.createElement('canvas');
+      temp.width = w;
+      temp.height = h;
+      const tCtx = temp.getContext('2d');
+      tCtx.drawImage(hennaMaskCanvas, 0, 0);
+      tCtx.globalCompositeOperation = 'source-in';
+      tCtx.drawImage(hennaArtCanvas, 0, 0);
+
+      // 3. Composite revealed Henna onto main canvas
+      ctx.drawImage(temp, 0, 0);
+    }
+
+    function updateHennaProgress() {
+      if (!hennaMaskCanvas || hennaCompleted) return;
+      const mCtx = hennaMaskCanvas.getContext('2d');
+      const w = hennaMaskCanvas.width;
+      const h = hennaMaskCanvas.height;
+      // Sample center forearm region (x: 20%..78%, y: 38%..82%)
+      const sx = Math.floor(w * 0.20);
+      const sy = Math.floor(h * 0.38);
+      const sw = Math.floor(w * 0.58);
+      const sh = Math.floor(h * 0.44);
+      const data = mCtx.getImageData(sx, sy, sw, sh).data;
+
+      let paintedPixels = 0;
+      const totalSamples = data.length / 16; // sample every 4th pixel
+      for (let i = 3; i < data.length; i += 16) {
+        if (data[i] > 120) paintedPixels++;
+      }
+
+      const pct = Math.min(100, Math.round((paintedPixels / (totalSamples * 0.55)) * 100));
+      document.getElementById('henna-progress-text').textContent = `彩繪綻放度：${pct}%`;
+
+      if (pct >= 80 && !hennaCompleted) {
+        autoCompleteHenna();
+      }
+    }
+
+    function autoCompleteHenna() {
+      if (!hennaMaskCanvas) return;
+      const mCtx = hennaMaskCanvas.getContext('2d');
+      mCtx.fillStyle = '#FFFFFF';
+      mCtx.fillRect(0, 0, hennaMaskCanvas.width, hennaMaskCanvas.height);
+      renderHennaComposite();
+
+      hennaCompleted = true;
+      document.getElementById('henna-progress-text').textContent = '彩繪綻放度：100% 🌸';
+      document.getElementById('henna-complete-banner').classList.remove('hidden');
+      playChime(783.99, 1.0);
+    }
+
+    function resetHennaCanvas() {
+      hennaCompleted = false;
+      document.getElementById('henna-complete-banner').classList.add('hidden');
+      document.getElementById('henna-hint-pill').classList.remove('opacity-0');
+      document.getElementById('henna-progress-text').textContent = '彩繪綻放度：0%';
+      initHennaCanvas();
+    }
+
+    /* --------------------------------------------------------------------------
+       8. SCENE 6: KEEPSAKE SELF-AFFIRMATION CARD GENERATOR & DOWNLOAD
+       -------------------------------------------------------------------------- */
+    function setAffirmation(text) {
+      document.getElementById('card-affirmation').value = text;
+      playChime(587.33, 0.35);
+      renderKeepsakeCard();
+    }
+
+    function renderKeepsakeCard() {
+      const canvas = document.getElementById('keepsake-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Cream watercolor card background
+      ctx.fillStyle = '#FAF5EC';
+      ctx.fillRect(0, 0, w, h);
+
+      // Soft warm corner glows
+      const g1 = ctx.createRadialGradient(0, 0, 10, 0, 0, 260);
+      g1.addColorStop(0, 'rgba(201, 122, 126, 0.25)');
+      g1.addColorStop(1, 'rgba(250, 245, 236, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, w, h);
+
+      const g2 = ctx.createRadialGradient(w, h, 10, w, h, 280);
+      g2.addColorStop(0, 'rgba(217, 155, 56, 0.28)');
+      g2.addColorStop(1, 'rgba(250, 245, 236, 0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, w, h);
+
+      // Decorative Double Gold Frame
+      ctx.strokeStyle = '#D99B38';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(18, 18, w - 36, h - 36);
+      ctx.strokeStyle = 'rgba(200, 109, 81, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(25, 25, w - 50, h - 50);
+
+      // Corner Henna Lotus Motif
+      ctx.save();
+      ctx.translate(w - 58, 58);
+      ctx.strokeStyle = '#C86D51';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 8; i++) {
+        ctx.rotate(Math.PI / 4);
+        ctx.beginPath();
+        ctx.ellipse(0, -14, 5, 14, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Header
+      ctx.fillStyle = '#C86D51';
+      ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+      ctx.fillText('《綻痕：嘿，你可以用畫筆點亮自己》專屬守護卡', 44, 58);
+
+      // Affirmation Quote Box
+      const affirmation = document.getElementById('card-affirmation').value.trim() || '我接納自己原本的樣子，我值得被愛。';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.fillRect(42, 78, w - 84, 88);
+      ctx.strokeStyle = 'rgba(217, 155, 56, 0.5)';
+      ctx.strokeRect(42, 78, w - 84, 88);
+
+      ctx.fillStyle = '#6B584E';
+      ctx.font = '12px "Noto Sans TC", sans-serif';
+      ctx.fillText('✨ 給自己的溫柔肯定語：', 56, 102);
+
+      ctx.fillStyle = '#3A2E28';
+      ctx.font = 'bold 20px "Noto Serif TC", serif';
+      ctx.fillText(`「${affirmation}」`, 56, 138);
+
+      // 3-Layer Safety Net Sections
+      const coping = document.getElementById('card-coping').value;
+      const ally = document.getElementById('card-ally').value.trim() || '身邊願意傾聽我的朋友 / 師長';
+
+      ctx.fillStyle = '#5E8C75';
+      ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+      ctx.fillText('🌿 第一層｜我的自我降溫密碼：', 44, 202);
+      ctx.fillStyle = '#3A2E28';
+      ctx.font = '14px "Noto Sans TC", sans-serif';
+      ctx.fillText(coping, 64, 226);
+
+      ctx.fillStyle = '#5E8C75';
+      ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+      ctx.fillText('🤝 第二層｜我可以信任的求助對象：', 44, 264);
+      ctx.fillStyle = '#3A2E28';
+      ctx.font = '14px "Noto Sans TC", sans-serif';
+      ctx.fillText(ally, 64, 288);
+
+      // Layer 3 Helpline Footer Bar
+      ctx.fillStyle = 'rgba(201, 122, 126, 0.2)';
+      ctx.fillRect(42, 314, w - 84, 64);
+      ctx.fillStyle = '#C86D51';
+      ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+      ctx.fillText('🌸 第三層｜24 小時免費專業陪伴後盾（隨時都在）', 56, 338);
+      ctx.fillStyle = '#3A2E28';
+      ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+      ctx.fillText('安心專線 1925（依舊愛我）｜生命線 1995｜張老師 1980', 56, 362);
+    }
+
+    function downloadKeepsakeCard() {
+      renderKeepsakeCard();
+      playChime(659.25, 0.6);
+      const canvas = document.getElementById('keepsake-canvas');
+      const link = document.createElement('a');
+      link.download = '綻痕_我的三層情緒安全網守護卡.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    /* --------------------------------------------------------------------------
+       9. PERSISTENT EMOTIONAL FIRST-AID KIT MODAL (5-4-3-2-1 + BUTTERFLY HUG)
+       -------------------------------------------------------------------------- */
+    const groundingItems = [
+      { num: '5', label: '看 5 樣眼前的物品', checked: false },
+      { num: '4', label: '觸摸 4 種不同的材質', checked: false },
+      { num: '3', label: '傾聽 3 種周圍的聲音', checked: false },
+      { num: '2', label: '聞 2 種空氣中的氣味', checked: false },
+      { num: '1', label: '做 1 次緩慢的深呼吸', checked: false }
+    ];
+
+    function renderGroundingList() {
+      const container = document.getElementById('grounding-list');
+      container.innerHTML = '';
+      groundingItems.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.onclick = () => {
+          item.checked = !item.checked;
+          if (item.checked) playChime(523.25 + idx * 55, 0.35);
+          renderGroundingList();
+        };
+        btn.className = `p-2.5 rounded-xl border text-left flex items-center gap-2.5 transition ${
+          item.checked
+            ? 'bg-sage text-white border-sage font-bold'
+            : 'bg-paper/70 hover:bg-sage/10 text-umber border-umber/15'
+        }`;
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+            item.checked ? 'bg-white text-sage' : 'bg-sage/20 text-sage'
+          }">${item.checked ? '✓' : item.num}</span>
+          <span>${item.label}</span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function resetGrounding() {
+      groundingItems.forEach(i => (i.checked = false));
+      renderGroundingList();
+    }
+
+    let butterflyInterval = null;
+    let butterflySide = 'left';
+
+    function toggleButterflyHug() {
+      const btn = document.getElementById('btn-butterfly');
+      const cue = document.getElementById('butterfly-cue');
+      const leftWing = document.getElementById('wing-left');
+      const rightWing = document.getElementById('wing-right');
+
+      if (butterflyInterval) {
+        clearInterval(butterflyInterval);
+        butterflyInterval = null;
+        btn.textContent = '啟動節拍';
+        cue.textContent = '已暫停節拍';
+        leftWing.style.opacity = '0.5';
+        rightWing.style.opacity = '0.5';
+        return;
+      }
+
+      btn.textContent = '停止節拍';
+      const step = () => {
+        if (butterflySide === 'left') {
+          leftWing.style.opacity = '1';
+          leftWing.style.transform = 'scale(1.25)';
+          rightWing.style.opacity = '0.35';
+          rightWing.style.transform = 'scale(0.95)';
+          cue.textContent = '輕拍左肩… 我很安全';
+          playChime(392.0, 0.25);
+          butterflySide = 'right';
+        } else {
+          rightWing.style.opacity = '1';
+          rightWing.style.transform = 'scale(1.25)';
+          leftWing.style.opacity = '0.35';
+          leftWing.style.transform = 'scale(0.95)';
+          cue.textContent = '輕拍右肩… 我也很棒';
+          playChime(440.0, 0.25);
+          butterflySide = 'left';
+        }
+      };
+      step();
+      butterflyInterval = setInterval(step, 1100);
+    }
+
+    function openFirstAidModal() {
+      playChime(587.33, 0.45);
+      renderGroundingList();
+      document.getElementById('first-aid-modal').classList.remove('hidden');
+    }
+
+    function closeFirstAidModal() {
+      if (butterflyInterval) {
+        clearInterval(butterflyInterval);
+        butterflyInterval = null;
+        document.getElementById('btn-butterfly').textContent = '啟動節拍';
+      }
+      document.getElementById('first-aid-modal').classList.add('hidden');
+    }
+
+    function copyPhone(num) {
+      const tempInput = document.createElement('input');
+      tempInput.value = num;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+
+      playChime(659.25, 0.35);
+      const toast = document.getElementById('copy-toast');
+      toast.textContent = `✅ 已複製「${num}」專線號碼，隨時可以撥打求助`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    /* --------------------------------------------------------------------------
+       10. GITHUB DEPLOYMENT MODAL & INITIALIZATION
+       -------------------------------------------------------------------------- */
+    function openGithubModal() {
+      document.getElementById('github-modal').classList.remove('hidden');
+    }
+
+    function closeGithubModal() {
+      document.getElementById('github-modal').classList.add('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initChapterDots();
+      initRainbowCards();
+      renderGroundingList();
+    });
+
+    window.addEventListener('resize', () => {
+      if (currentScene === 3) {
+        s3CanvasInitialized = false;
+        initS3WipeCanvas();
+      } else if (currentScene === 5 && !hennaCompleted) {
+        initHennaCanvas();
+      }
+    });
+  </script>
+</body>
+</html>
